@@ -23,7 +23,8 @@ index.html                # 網頁（HTML + CSS + JS 單檔），含連結預覽
 input/inputDetailed.json  # 喜帖內容：名字、時間、地點、交通、行車、停車、分享文字
 assets/                   # 照片（會公開在 repo 上）
   cover.jpg               # 封面（直式），也是連結預覽圖
-  gallery-0 ~ 7.jpg       # 相簿
+  gallery-0 ~ 7.jpg       # 相簿原圖（點開放大時才載入）
+  thumbs/gallery-0 ~ 7.jpg  # 相簿縮圖（格子裡顯示，省流量）；橫幅寬 1200px、直式寬 600px
   venue.jpg               # 「婚禮場地」標題的背景照片（橫式）
   backup/                 # 被換掉的舊照片與原尺寸照片（隨機檔名）；在 repo 裡，但不會部署
 main.py                   # FastAPI 伺服器：/ 、/assets、/input、/health，讀取 PORT 環境變數（預設 8001）
@@ -76,6 +77,11 @@ LINE、FB 會快取預覽，改完後可能要一段時間才會更新。
 ### 照片
 
 - 以相同檔名替換 `assets/` 裡的檔案。建議長邊約 1800px，以加快載入速度；原圖可放在 `originals/` 或 `assets/backup/` 備份。
+- **換相簿照片時，記得一併更新縮圖** `assets/thumbs/`，否則格子裡會繼續顯示舊照片（刪掉縮圖則會改用原圖，只是比較耗流量）。橫幅（`WIDE_GALLERY_INDEXES`）寬 1200px、直式寬 600px，例如：
+
+  ```bash
+  sips --resampleWidth 1200 -s formatOptions 80 assets/gallery-0.jpg --out assets/thumbs/gallery-0.jpg
+  ```
 - **相簿張數與橫幅位置**：修改 `index.html` 中的 `GALLERY` 與 `WIDE_GALLERY_INDEXES`。目前第 1、4、7、8 張為橫幅（跨兩欄），其餘以直式比例裁切、兩兩一排。
 - **相簿縮圖放大**：`index.html` 中的 `GALLERY_ZOOM`（依索引設定倍率），目前第 1 張放大 1.3 倍、第 5 張放大 1.15 倍；只影響相簿縮圖，點開的大圖不受影響。
 - **封面底部漸層**：`index.html` 中的 `.cover::after`。目前 0–40% 透明（保留臉部），往下逐漸加深到底部 0.96，用來遮住照片下方的桌子並讓文字清楚。換封面照片時可能需要調整。
